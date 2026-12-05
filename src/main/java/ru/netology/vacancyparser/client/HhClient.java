@@ -29,6 +29,8 @@ public class HhClient {
     private final RestTemplate restTemplate;
     private final String baseUrl;
     private final long pauseMs;
+    // hh.offline=true - в нагрузочных тестах на hh.ru не ходим, чтобы не мерить чужой сайт и не попасть в бан
+    private final boolean offline;
 
     // не больше 3 запросов к hh.ru одновременно, даже если потоков в пуле больше
     private final Semaphore permits;
@@ -36,10 +38,12 @@ public class HhClient {
     public HhClient(RestTemplate restTemplate,
                     @Value("${hh.base-url}") String baseUrl,
                     @Value("${hh.max-parallel-requests}") int maxParallelRequests,
-                    @Value("${hh.request-pause-ms}") long pauseMs) {
+                    @Value("${hh.request-pause-ms}") long pauseMs,
+                    @Value("${hh.offline:false}") boolean offline) {
         this.restTemplate = restTemplate;
         this.baseUrl = baseUrl;
         this.pauseMs = pauseMs;
+        this.offline = offline;
         this.permits = new Semaphore(maxParallelRequests);
     }
 
@@ -69,6 +73,9 @@ public class HhClient {
     }
 
     private String get(URI uri) throws InterruptedException {
+        if (offline) {
+            throw new IllegalStateException("hh.ru выключен (hh.offline=true)");
+        }
         permits.acquire();
         try {
             // пауза, чтобы не слать запросы подряд

@@ -1,0 +1,75 @@
+{
+    "availableTags": [
+        {
+            "tag": "exception",
+            "values": [
+                "none"
+            ]
+        },
+        {
+            "tag": "method",
+            "values": [
+                "POST",
+                "GET"
+            ]
+        },
+        {
+            "tag": "application",
+            "values": [
+                "vacancyparser"
+            ]
+        },
+        {
+            "tag": "error",
+            "values": [
+                "none"
+            ]
+        },
+        {
+            "tag": "uri",
+            "values": [
+                "/actuator/metrics/{requiredMetricName}",
+                "/answer",
+                "/api/vacancies/collect",
+                "/actuator/threaddump",
+                "/actuator/info",
+                "/actuator/health",
+                "/api/tasks",
+                "/actuator/prometheus",
+                "/actuator/metrics",
+                "/api/vacancies/search",
+                "/**"
+            ]
+        },
+        {
+            "tag": "outcome",
+            "values": [
+                "CLIENT_ERROR",
+                "SUCCESS"
+            ]
+        },
+        {
+            "tag": "status",
+            "values": [
+                "404",
+                "200"
+            ]
+        }
+    ],
+    "baseUnit": "seconds",
+    "measurements": [
+        {
+            "statistic": "COUNT",
+            "value": 8580.0
+        },
+        {
+            "statistic": "TOTAL_TIME",
+            "value": 23.125514000999996
+        },
+        {
+            "statistic": "MAX",
+            "value": 0.128931959
+        }
+    ],
+    "name": "http.server.requests"
+}

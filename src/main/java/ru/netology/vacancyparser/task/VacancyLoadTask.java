@@ -5,10 +5,13 @@ import org.slf4j.LoggerFactory;
 import ru.netology.vacancyparser.client.HhClient;
 import ru.netology.vacancyparser.client.HhPageParser;
 import ru.netology.vacancyparser.client.SampleVacancies;
+import ru.netology.vacancyparser.metrics.ParserMetrics;
 import ru.netology.vacancyparser.model.ParseStatus;
 import ru.netology.vacancyparser.model.ParseTask;
 import ru.netology.vacancyparser.model.Vacancy;
 import ru.netology.vacancyparser.repository.ParseTaskRepository;
+
+import io.micrometer.core.instrument.Timer;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -28,19 +31,22 @@ public class VacancyLoadTask implements Callable<Vacancy> {
     private final ParseTaskRepository taskRepository;
     // общая для всех задач одного запуска: какой поток сколько вакансий загрузил
     private final ConcurrentHashMap<String, Integer> loadedByThread;
+    private final ParserMetrics metrics;
 
     public VacancyLoadTask(ParseTask parseTask,
                            HhClient hhClient,
                            HhPageParser parser,
                            SampleVacancies samples,
                            ParseTaskRepository taskRepository,
-                           ConcurrentHashMap<String, Integer> loadedByThread) {
+                           ConcurrentHashMap<String, Integer> loadedByThread,
+                           ParserMetrics metrics) {
         this.parseTask = parseTask;
         this.hhClient = hhClient;
         this.parser = parser;
         this.samples = samples;
         this.taskRepository = taskRepository;
         this.loadedByThread = loadedByThread;
+        this.metrics = metrics;
     }
 
     @Override
@@ -60,14 +66,21 @@ public class VacancyLoadTask implements Callable<Vacancy> {
         return vacancy;
     }
 
+    // время меряем и для удачных, и для упавших разборов: Timer.Sample останавливаем в finally
     private Vacancy load(String vacancyId) throws Exception {
         // вакансии-примеры есть только локально, на hh.ru за ними не ходим
         Optional<Vacancy> sample = samples.findById(vacancyId);
-        if (sample.isPresent()) {
-            return sample.get();
+        String source = sample.isPresent() ? "sample" : "hh.ru";
+        Timer.Sample timer = Timer.start();
+        try {
+            if (sample.isPresent()) {
+                return sample.get();
+            }
+            String html = hhClient.loadVacancyPage(vacancyId);
+            return parser.parseVacancy(vacancyId, html);
+        } finally {
+            timer.stop(metrics.parseTimer(source));
         }
-        String html = hhClient.loadVacancyPage(vacancyId);
-        return parser.parseVacancy(vacancyId, html);
     }
 
     public ParseTask getParseTask() {

@@ -1,0 +1,32 @@
+# Мониторинг для итогового по производительности.
+# Приложение запускается на компьютере (scripts/run-app.sh), а Prometheus и Grafana - в Docker.
+# Запуск: docker compose up -d
+#   Prometheus: http://localhost:9090  (Status -> Targets: vacancyparser должен быть UP)
+#   Grafana:    http://localhost:3000  (вход admin / admin, дашборд "vacancyparser")
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: vp-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: vp-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/vacancyparser.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus

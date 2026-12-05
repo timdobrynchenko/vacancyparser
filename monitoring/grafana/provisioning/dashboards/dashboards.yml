@@ -1,0 +1,8 @@
+# Дашборды из папки monitoring/grafana/dashboards загружаются сами
+apiVersion: 1
+providers:
+  - name: vacancyparser
+    folder: ""
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

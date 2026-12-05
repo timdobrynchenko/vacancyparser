@@ -43,6 +43,17 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- Actuator: health, info, metrics, threaddump и другие служебные эндпоинты -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<!-- Micrometer отдает метрики в формате Prometheus на /actuator/prometheus -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
 		<!-- jsoup: разбор HTML-страниц вакансий hh.ru -->
 		<dependency>
 			<groupId>org.jsoup</groupId>

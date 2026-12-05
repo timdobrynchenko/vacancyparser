@@ -248,3 +248,36 @@ curl -s -o /dev/null -w "%{http_code}\n" -A "Mozilla/5.0" "https://hh.ru/search/
 | `collector.schedule.delay-ms` | 1800000 (30 минут) |
 | `hh.max-parallel-requests` | 3 |
 | `hh.fallback-to-sample` | `true` |
+| `hh.offline` | `false`; `true` в профиле `load`, на hh.ru не ходим совсем |
+
+## Производительность: метрики и нагрузка
+
+Итоговое задание по курсу "Управление производительностью приложений".
+
+### Что добавлено
+
+- Spring Boot Actuator: `/actuator/health`, `/actuator/info`, `/actuator/metrics`, `/actuator/threaddump`, `/actuator/heapdump`, `/actuator/prometheus`.
+- Свои метрики Micrometer (`metrics/ParserMetrics`):
+
+| Метрика в Prometheus | Что считает |
+|---|---|
+| `vacancy_parse_duration_seconds` | время загрузки и разбора одной вакансии, гистограмма (p50, p95, p99) |
+| `vacancy_parse_result_total{result=success\|error\|cancelled}` | сколько разборов прошло успешно и сколько с ошибкой |
+| `vacancy_collect_duration_seconds` | время одного запуска сбора целиком |
+| `vacancy_db_saved_total` | сколько вакансий сохранено в базу |
+| `vacancy_db_rows` | сколько строк в таблице `vacancies` сейчас |
+| `executor_*{name="vacancyPool"}` | пул потоков: активные потоки, очередь, выполненные задачи |
+
+- Профиль `load` для замеров: hh.ru выключен (замер должен мерить приложение, а не чужой сайт), в базе 5000 сгенерированных вакансий, лог только WARN.
+- `docker-compose.yml`: Prometheus и Grafana, источник данных и дашборд подключаются сами.
+- `jmeter/vacancyparser-load.jmx`: GET `/answer` (два варианта), GET `/api/tasks`, POST `/api/vacancies/search`, POST `/api/vacancies/collect`; проверка кода 200 и содержимого ответа; 50 пользователей, плавный старт 30 секунд, 3 минуты, пауза пользователя 100-300 мс.
+
+### Как запустить замер
+
+```bash
+docker compose up -d          # Prometheus :9090, Grafana :3000 (admin / admin)
+./scripts/run-app.sh          # приложение в профиле load с GC-логом в logs/gc.log
+./scripts/run-jmeter.sh       # в другом окне: нагрузка, отчет в jmeter/results/<время>/report/index.html
+```
+
+Дашборд Grafana "vacancyparser": throughput и latency (p95, среднее) по эндпоинтам, ошибки, свои метрики парсера, пул потоков, heap, частота и паузы GC, выделение памяти, CPU, потоки.

@@ -32,3 +32,13 @@ build/
 ### VS Code ###
 .vscode/
 .DS_Store
+
+### Замеры производительности ###
+logs/
+*.hprof
+jmeter.log
+jmeter/results/*/results.jtl
+jmeter/results/*/jmeter.log
+# из HTML-отчета JMeter храним только таблицу статистики, остальное пересобирается из results.jtl
+jmeter/results/*/report/*
+!jmeter/results/*/report/statistics.json

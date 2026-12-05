@@ -1,12 +1,14 @@
 package ru.netology.vacancyparser.service;
 
 import org.slf4j.Logger;
+import io.micrometer.core.instrument.Timer;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.netology.vacancyparser.client.HhClient;
 import ru.netology.vacancyparser.client.HhPageParser;
 import ru.netology.vacancyparser.client.SampleVacancies;
+import ru.netology.vacancyparser.metrics.ParserMetrics;
 import ru.netology.vacancyparser.model.CollectReport;
 import ru.netology.vacancyparser.model.CollectorStatus;
 import ru.netology.vacancyparser.model.ParseStatus;
@@ -47,6 +49,8 @@ public class VacancyCollectorService {
     private final ParseTaskRepository taskRepository;
     private final boolean fallbackToSample;
     private final long taskTimeoutSeconds;
+    private final boolean offline;
+    private final ParserMetrics metrics;
 
     // вакансии, которые грузятся прямо сейчас, чтобы два запуска не грузили одну и ту же
     private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
@@ -60,7 +64,9 @@ public class VacancyCollectorService {
                                    VacancyRepository repository,
                                    ParseTaskRepository taskRepository,
                                    @Value("${hh.fallback-to-sample}") boolean fallbackToSample,
-                                   @Value("${collector.task-timeout-seconds}") long taskTimeoutSeconds) {
+                                   @Value("${collector.task-timeout-seconds}") long taskTimeoutSeconds,
+                                   @Value("${hh.offline:false}") boolean offline,
+                                   ParserMetrics metrics) {
         this.executor = executor;
         this.hhClient = hhClient;
         this.parser = parser;
@@ -69,6 +75,8 @@ public class VacancyCollectorService {
         this.taskRepository = taskRepository;
         this.fallbackToSample = fallbackToSample;
         this.taskTimeoutSeconds = taskTimeoutSeconds;
+        this.offline = offline;
+        this.metrics = metrics;
     }
 
     public CollectReport collectByUrls(List<String> urls, String trigger) {
@@ -90,6 +98,12 @@ public class VacancyCollectorService {
         runs.incrementAndGet();
         List<String> errors = new ArrayList<>();
         List<String> ids = new ArrayList<>();
+
+        // режим для нагрузочных тестов: на hh.ru не ходим совсем, сразу берем встроенные примеры
+        if (offline) {
+            return collect(samples.searchIds(text, limit), errors, trigger, "пример (hh.offline)");
+        }
+
         try {
             String html = hhClient.loadSearchPage(text, area);
             for (String id : parser.parseSearchIds(html)) {
@@ -118,6 +132,7 @@ public class VacancyCollectorService {
 
     private CollectReport collect(List<String> rawIds, List<String> errors, String trigger, String source) {
         long start = System.currentTimeMillis();
+        Timer.Sample collectTimer = Timer.start();
         Set<String> ids = new LinkedHashSet<>(rawIds);
         ConcurrentHashMap<String, Integer> loadedByThread = new ConcurrentHashMap<>();
 
@@ -140,7 +155,7 @@ public class VacancyCollectorService {
 
         List<VacancyLoadTask> tasks = new ArrayList<>();
         for (ParseTask parseTask : parseTasks) {
-            tasks.add(new VacancyLoadTask(parseTask, hhClient, parser, samples, taskRepository, loadedByThread));
+            tasks.add(new VacancyLoadTask(parseTask, hhClient, parser, samples, taskRepository, loadedByThread, metrics));
         }
 
         // 2. invokeAll отдает все задачи пулу и ждет их, но не дольше таймаута.
@@ -175,6 +190,8 @@ public class VacancyCollectorService {
 
         repository.saveAll(loaded);
         taskRepository.saveAll(parseTasks);
+        metrics.savedToDb(loaded.size());
+        collectTimer.stop(metrics.collectTimer(trigger));
 
         CollectReport report = new CollectReport(
                 trigger,
@@ -195,6 +212,11 @@ public class VacancyCollectorService {
     private void finish(ParseTask parseTask, ParseStatus status, String error, List<String> errors) {
         if (error != null && error.length() > 500) {
             error = error.substring(0, 500);
+        }
+        switch (status) {
+            case DONE -> metrics.parseSuccess();
+            case CANCELLED -> metrics.parseCancelled();
+            default -> metrics.parseError();
         }
         parseTask.setStatus(status);
         parseTask.setError(error);
