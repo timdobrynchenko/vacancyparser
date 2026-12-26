@@ -1,0 +1,33 @@
+51708:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:        231977       27951352  [B (java.base@25)
+   2:         12582       11283584  [Ljdk.internal.vm.FillerElement; (java.base@25)
+   3:        182528       10923232  [Ljava.lang.Object; (java.base@25)
+   4:        140550        7920856  [Lorg.h2.value.Value;
+   5:        172526        5520832  java.util.HashMap$Node (java.base@25)
+   6:         44994        4467352  [Ljava.util.HashMap$Node; (java.base@25)
+   7:        185710        4457040  java.lang.String (java.base@25)
+   8:         36722        3525312  sun.util.calendar.Gregorian$Date (java.base@25)
+   9:         58981        3101480  [I (java.base@25)
+  10:         23435        2946824  java.lang.Class (java.base@25)
+  11:         80689        2582048  java.util.concurrent.ConcurrentHashMap$Node (java.base@25)
+  12:         70754        2264128  org.h2.result.DefaultRow
+  13:         93631        2247144  java.lang.Long (java.base@25)
+  14:         46246        2219808  java.util.HashMap (java.base@25)
+  15:         24031        2114728  java.lang.reflect.Method (java.base@25)
+  16:         82572        1981728  java.util.ArrayList (java.base@25)
+  17:         33951        1901256  org.hibernate.engine.internal.EntityEntryImpl
+  18:         54721        1751072  org.h2.result.SimpleRowValue
+  19:         70957        1702968  org.h2.value.ValueVarchar
+  20:         33862        1625376  org.hibernate.engine.internal.StatefulPersistenceContext$EntityHolderImpl
+  21:         19940        1595200  ru.netology.vacancyparser.model.Vacancy
+  22:         65447        1570728  org.h2.value.ValueBigint
+  23:         47723        1527136  org.hibernate.engine.spi.CollectionKey
+  24:         19868        1430496  org.hibernate.collection.spi.PersistentBag
+  25:         52645        1263480  org.hibernate.engine.spi.EntityKey
+  26:         36714        1174848  java.sql.Timestamp (java.sql@25)
+  27:         34461        1102752  org.h2.value.ValueTimestamp
+  28:         33818        1082176  org.hibernate.engine.internal.EntityEntryContext$ManagedEntityImpl
+  29:         44161        1059864  org.h2.command.Token$KeywordToken
+  30:         15341         981824  org.h2.mvstore.tx.TxDecisionMaker$PutIfAbsentDecisionMaker

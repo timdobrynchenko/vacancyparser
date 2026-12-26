@@ -1,8 +1,8 @@
-# Мониторинг для итогового по производительности.
-# Приложение запускается на компьютере (scripts/run-app.sh), а Prometheus и Grafana - в Docker.
+# Мониторинг. Само приложение запускается отдельно: scripts/run-app.sh
 # Запуск: docker compose up -d
-#   Prometheus: http://localhost:9090  (Status -> Targets: vacancyparser должен быть UP)
-#   Grafana:    http://localhost:3000  (вход admin / admin, дашборд "vacancyparser")
+#   Prometheus: http://localhost:9090
+#   Grafana:    http://localhost:3000 (admin / admin, дашборд "vacancyparser")
+#   Jaeger:     http://localhost:16686
 services:
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -30,3 +30,12 @@ services:
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       - prometheus
+
+  # 4318 - сюда приложение присылает трейсы
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    container_name: vp-jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"

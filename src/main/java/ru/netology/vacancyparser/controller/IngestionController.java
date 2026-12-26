@@ -2,43 +2,31 @@ package ru.netology.vacancyparser.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import ru.netology.vacancyparser.model.AnswerPage;
 import ru.netology.vacancyparser.model.CollectReport;
 import ru.netology.vacancyparser.model.CollectRequest;
 import ru.netology.vacancyparser.model.CollectorStatus;
 import ru.netology.vacancyparser.model.ParseStatus;
 import ru.netology.vacancyparser.model.ParseTask;
 import ru.netology.vacancyparser.model.SearchRequest;
-import ru.netology.vacancyparser.model.Vacancy;
 import ru.netology.vacancyparser.repository.ParseTaskRepository;
-import ru.netology.vacancyparser.repository.VacancyRepository;
 import ru.netology.vacancyparser.service.VacancyCollectorService;
-import ru.netology.vacancyparser.service.VacancyQueryService;
 
 import java.util.List;
 
-// Принимает запросы и передает работу сервисам
+// Сбор вакансий: запуск, задачи на загрузку и их статусы
 @RestController
-public class VacancyController {
+public class IngestionController {
 
     private final VacancyCollectorService collector;
-    private final VacancyQueryService queryService;
-    private final VacancyRepository repository;
     private final ParseTaskRepository taskRepository;
 
-    public VacancyController(VacancyCollectorService collector,
-                             VacancyQueryService queryService,
-                             VacancyRepository repository,
-                             ParseTaskRepository taskRepository) {
+    public IngestionController(VacancyCollectorService collector, ParseTaskRepository taskRepository) {
         this.collector = collector;
-        this.queryService = queryService;
-        this.repository = repository;
         this.taskRepository = taskRepository;
     }
 
@@ -60,7 +48,7 @@ public class VacancyController {
         if (request.text() == null || request.text().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "нужен текст поиска text");
         }
-        int area = 113; // 113 - вся Россия
+        int area = 113; // вся Россия
         if (request.area() != null) {
             area = request.area();
         }
@@ -69,28 +57,6 @@ public class VacancyController {
             limit = Math.max(1, Math.min(request.limit(), 50));
         }
         return collector.collectBySearch(request.text(), area, limit, "запрос");
-    }
-
-    // Результаты из H2: /answer?city=Санкт-Петербург&minSalary=150000&sort=salary&order=desc&page=0&size=5
-    @GetMapping("/answer")
-    public AnswerPage answer(@RequestParam(required = false) String city,
-                             @RequestParam(required = false) String company,
-                             @RequestParam(required = false) Integer minSalary,
-                             @RequestParam(required = false) String text,
-                             @RequestParam(defaultValue = "date") String sort,
-                             @RequestParam(defaultValue = "desc") String order,
-                             @RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size) {
-        if (page < 0 || size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "page >= 0, size от 1 до 100");
-        }
-        return queryService.answer(city, company, minSalary, text, sort, order, page, size);
-    }
-
-    @GetMapping("/answer/{id}")
-    public Vacancy one(@PathVariable String id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "вакансии " + id + " нет в базе"));
     }
 
     // Последние 50 задач, можно отфильтровать по статусу: /api/tasks?status=ERROR

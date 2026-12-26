@@ -8,16 +8,14 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import ru.netology.vacancyparser.model.Vacancy;
-import ru.netology.vacancyparser.repository.VacancyRepository;
+import ru.netology.vacancyparser.service.VacancyStore;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-// Для нагрузочного теста: при старте кладет в базу N сгенерированных вакансий,
-// чтобы /answer работал не на 12 строках, а на объеме, похожем на реальный.
-// Включается только в профиле load (load.seed-vacancies в application-load.properties).
+// Для нагрузочного теста кладет в базу сгенерированные вакансии (профиль load, 5000 штук).
 @Component
 @ConditionalOnProperty(name = "load.seed-vacancies")
 public class LoadDataSeeder implements ApplicationRunner {
@@ -31,17 +29,17 @@ public class LoadDataSeeder implements ApplicationRunner {
     private static final String[] SKILLS = {"Java, Spring Boot, PostgreSQL", "Java, Kafka, Redis", "Kotlin, Spring, Docker",
             "Python, Django", "Java, Hibernate, SQL", "Selenium, JUnit, Java", "Kubernetes, Docker, Linux"};
 
-    private final VacancyRepository repository;
+    private final VacancyStore store;
     private final int count;
 
-    public LoadDataSeeder(VacancyRepository repository, @Value("${load.seed-vacancies}") int count) {
-        this.repository = repository;
+    public LoadDataSeeder(VacancyStore store, @Value("${load.seed-vacancies}") int count) {
+        this.store = store;
         this.count = count;
     }
 
     @Override
     public void run(ApplicationArguments args) {
-        Random random = new Random(42); // одинаковые данные при каждом запуске, чтобы замеры было честно сравнивать
+        Random random = new Random(42); // данные одинаковые при каждом запуске
         List<Vacancy> batch = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             Vacancy vacancy = new Vacancy();
@@ -49,7 +47,7 @@ public class LoadDataSeeder implements ApplicationRunner {
             vacancy.setTitle(TITLES[random.nextInt(TITLES.length)]);
             vacancy.setCompany(COMPANIES[random.nextInt(COMPANIES.length)]);
             vacancy.setCity(CITIES[random.nextInt(CITIES.length)]);
-            if (random.nextInt(4) > 0) { // у четверти вакансий зарплата не указана
+            if (random.nextInt(4) > 0) {
                 int from = 80_000 + random.nextInt(40) * 10_000;
                 vacancy.setSalaryFrom(from);
                 vacancy.setSalaryTo(from + 50_000);
@@ -62,11 +60,11 @@ public class LoadDataSeeder implements ApplicationRunner {
             vacancy.setCollectedBy("seeder");
             batch.add(vacancy);
             if (batch.size() == 500) {
-                repository.saveAll(batch);
+                store.saveVacancies(batch);
                 batch.clear();
             }
         }
-        repository.saveAll(batch);
-        log.info("Для нагрузочного теста в базу добавлено {} вакансий", count);
+        store.saveVacancies(batch);
+        log.warn("Для нагрузочного теста в базу добавлено {} вакансий (навыки - отдельной таблицей)", count);
     }
 }

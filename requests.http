@@ -32,6 +32,9 @@ GET http://localhost:8080/answer?city=Санкт-Петербург&minSalary=15
 ### Одна вакансия
 GET http://localhost:8080/answer/128072467
 
+### Самые частые навыки в Москве
+GET http://localhost:8080/api/stats/skills?city=Москва&limit=10
+
 ### Последние задачи
 GET http://localhost:8080/api/tasks
 

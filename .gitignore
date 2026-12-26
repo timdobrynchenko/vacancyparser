@@ -39,6 +39,8 @@ logs/
 jmeter.log
 jmeter/results/*/results.jtl
 jmeter/results/*/jmeter.log
-# из HTML-отчета JMeter храним только таблицу статистики, остальное пересобирается из results.jtl
+# от HTML-отчета JMeter храним только таблицу со статистикой
 jmeter/results/*/report/*
 !jmeter/results/*/report/statistics.json
+# полный лог JMH большой, хватает jmh.txt и jmh.json
+jmh/results/*/jmh-full.log

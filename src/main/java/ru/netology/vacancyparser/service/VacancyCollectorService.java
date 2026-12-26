@@ -1,7 +1,11 @@
 package ru.netology.vacancyparser.service;
 
-import org.slf4j.Logger;
 import io.micrometer.core.instrument.Timer;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,6 +21,7 @@ import ru.netology.vacancyparser.model.Vacancy;
 import ru.netology.vacancyparser.repository.ParseTaskRepository;
 import ru.netology.vacancyparser.repository.VacancyRepository;
 import ru.netology.vacancyparser.task.VacancyLoadTask;
+import ru.netology.vacancyparser.tracing.Stages;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -28,6 +33,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -42,6 +48,8 @@ public class VacancyCollectorService {
     private static final Logger log = LoggerFactory.getLogger(VacancyCollectorService.class);
 
     private final ThreadPoolExecutor executor;
+    // тот же пул, но с трассировкой
+    private final ExecutorService tracedExecutor;
     private final HhClient hhClient;
     private final HhPageParser parser;
     private final SampleVacancies samples;
@@ -51,6 +59,11 @@ public class VacancyCollectorService {
     private final long taskTimeoutSeconds;
     private final boolean offline;
     private final ParserMetrics metrics;
+    private final VacancyPipeline pipeline;
+    private final VacancyStore store;
+    private final Tracer tracer;
+    private final Stages stages;
+    private final boolean optimized;
 
     // вакансии, которые грузятся прямо сейчас, чтобы два запуска не грузили одну и ту же
     private final Set<String> inProgress = ConcurrentHashMap.newKeySet();
@@ -66,8 +79,14 @@ public class VacancyCollectorService {
                                    @Value("${hh.fallback-to-sample}") boolean fallbackToSample,
                                    @Value("${collector.task-timeout-seconds}") long taskTimeoutSeconds,
                                    @Value("${hh.offline:false}") boolean offline,
-                                   ParserMetrics metrics) {
+                                   ParserMetrics metrics,
+                                   VacancyPipeline pipeline,
+                                   VacancyStore store,
+                                   Tracer tracer,
+                                   Stages stages,
+                                   @Value("${perf.optimized:true}") boolean optimized) {
         this.executor = executor;
+        this.tracedExecutor = Context.taskWrapping(executor);
         this.hhClient = hhClient;
         this.parser = parser;
         this.samples = samples;
@@ -77,6 +96,11 @@ public class VacancyCollectorService {
         this.taskTimeoutSeconds = taskTimeoutSeconds;
         this.offline = offline;
         this.metrics = metrics;
+        this.pipeline = pipeline;
+        this.store = store;
+        this.tracer = tracer;
+        this.stages = stages;
+        this.optimized = optimized;
     }
 
     public CollectReport collectByUrls(List<String> urls, String trigger) {
@@ -99,7 +123,7 @@ public class VacancyCollectorService {
         List<String> errors = new ArrayList<>();
         List<String> ids = new ArrayList<>();
 
-        // режим для нагрузочных тестов: на hh.ru не ходим совсем, сразу берем встроенные примеры
+        // нагрузочный тест: сразу берем примеры
         if (offline) {
             return collect(samples.searchIds(text, limit), errors, trigger, "пример (hh.offline)");
         }
@@ -121,7 +145,7 @@ public class VacancyCollectorService {
 
         CollectReport report = collect(ids, errors, trigger, "hh.ru");
 
-        // hh.ru недоступен или показал капчу и ничего не сохранилось: берем встроенные примеры
+        // с hh.ru ничего не пришло (недоступен или капча) - берем примеры
         if (report.saved() == 0 && fallbackToSample) {
             List<String> sampleErrors = new ArrayList<>(report.errors());
             sampleErrors.add("с hh.ru ничего не загрузилось, взяты встроенные примеры");
@@ -131,6 +155,22 @@ public class VacancyCollectorService {
     }
 
     private CollectReport collect(List<String> rawIds, List<String> errors, String trigger, String source) {
+        Span span = tracer.spanBuilder("vacancy.collect")
+                .setAttribute("collect.trigger", trigger)
+                .setAttribute("collect.source", source)
+                .setAttribute("collect.requested", rawIds.size())
+                .startSpan();
+        try (Scope ignored = span.makeCurrent()) {
+            CollectReport report = doCollect(rawIds, errors, trigger, source);
+            span.setAttribute("collect.saved", report.saved());
+            span.setAttribute("collect.errors", report.errors().size());
+            return report;
+        } finally {
+            span.end();
+        }
+    }
+
+    private CollectReport doCollect(List<String> rawIds, List<String> errors, String trigger, String source) {
         long start = System.currentTimeMillis();
         Timer.Sample collectTimer = Timer.start();
         Set<String> ids = new LinkedHashSet<>(rawIds);
@@ -155,14 +195,13 @@ public class VacancyCollectorService {
 
         List<VacancyLoadTask> tasks = new ArrayList<>();
         for (ParseTask parseTask : parseTasks) {
-            tasks.add(new VacancyLoadTask(parseTask, hhClient, parser, samples, taskRepository, loadedByThread, metrics));
+            tasks.add(new VacancyLoadTask(parseTask, pipeline, taskRepository, loadedByThread, tracer, optimized));
         }
 
-        // 2. invokeAll отдает все задачи пулу и ждет их, но не дольше таймаута.
-        // Задачи, которые не успели, пул отменяет сам.
+        // 2. Отдаем задачи пулу и ждем, но не дольше таймаута
         List<Vacancy> loaded = new ArrayList<>();
         try {
-            List<Future<Vacancy>> futures = executor.invokeAll(tasks, taskTimeoutSeconds, TimeUnit.SECONDS);
+            List<Future<Vacancy>> futures = tracedExecutor.invokeAll(tasks, taskTimeoutSeconds, TimeUnit.SECONDS);
 
             // 3. Разбираем результаты и ставим итоговый статус
             for (int i = 0; i < futures.size(); i++) {
@@ -188,8 +227,11 @@ public class VacancyCollectorService {
             }
         }
 
-        repository.saveAll(loaded);
-        taskRepository.saveAll(parseTasks);
+        // 4. Сохраняем вакансии, навыки и статусы задач
+        stages.supply("save", "вакансий: " + loaded.size(), () -> {
+            store.saveResults(loaded, parseTasks);
+            return loaded.size();
+        });
         metrics.savedToDb(loaded.size());
         collectTimer.stop(metrics.collectTimer(trigger));
 

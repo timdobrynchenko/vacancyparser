@@ -1,0 +1,82 @@
+Benchmark                                                   (latencyMs)   Mode  Cnt         Score       Error   Units
+CounterMapBenchmark.concurrentHashMap                               N/A  thrpt    5      1082,119 ±     8,086  ops/us
+CounterMapBenchmark.concurrentHashMap:gc.alloc.rate                 N/A  thrpt    5     16501,919 ±   108,850  MB/sec
+CounterMapBenchmark.concurrentHashMap:gc.alloc.rate.norm            N/A  thrpt    5        16,000 ±     0,001    B/op
+CounterMapBenchmark.concurrentHashMap:gc.count                      N/A  thrpt    5       195,000              counts
+CounterMapBenchmark.concurrentHashMap:gc.time                       N/A  thrpt    5        71,000                  ms
+CounterMapBenchmark.synchronizedMap                                 N/A  thrpt    5        11,800 ±     5,840  ops/us
+CounterMapBenchmark.synchronizedMap:gc.alloc.rate                   N/A  thrpt    5       180,013 ±    89,106  MB/sec
+CounterMapBenchmark.synchronizedMap:gc.alloc.rate.norm              N/A  thrpt    5        16,001 ±     0,001    B/op
+CounterMapBenchmark.synchronizedMap:gc.count                        N/A  thrpt    5         4,000              counts
+CounterMapBenchmark.synchronizedMap:gc.time                         N/A  thrpt    5         3,000                  ms
+AllocationBenchmark.parsePageAfter                                  N/A   avgt    5       120,873 ±    17,376   us/op
+AllocationBenchmark.parsePageAfter:gc.alloc.rate                    N/A   avgt    5      1939,050 ±   280,711  MB/sec
+AllocationBenchmark.parsePageAfter:gc.alloc.rate.norm               N/A   avgt    5    245608,844 ±     0,124    B/op
+AllocationBenchmark.parsePageAfter:gc.count                         N/A   avgt    5        16,000              counts
+AllocationBenchmark.parsePageAfter:gc.time                          N/A   avgt    5        28,000                  ms
+AllocationBenchmark.parsePageBefore                                 N/A   avgt    5       119,201 ±     1,803   us/op
+AllocationBenchmark.parsePageBefore:gc.alloc.rate                   N/A   avgt    5      2013,741 ±    30,594  MB/sec
+AllocationBenchmark.parsePageBefore:gc.alloc.rate.norm              N/A   avgt    5    251736,830 ±     0,012    B/op
+AllocationBenchmark.parsePageBefore:gc.count                        N/A   avgt    5        17,000              counts
+AllocationBenchmark.parsePageBefore:gc.time                         N/A   avgt    5        18,000                  ms
+AllocationBenchmark.searchRegionMatches                             N/A   avgt    5       424,328 ±    27,450   us/op
+AllocationBenchmark.searchRegionMatches:gc.alloc.rate               N/A   avgt    5         0,007 ±     0,001  MB/sec
+AllocationBenchmark.searchRegionMatches:gc.alloc.rate.norm          N/A   avgt    5         2,936 ±     0,209    B/op
+AllocationBenchmark.searchRegionMatches:gc.count                    N/A   avgt    5           ≈ 0              counts
+AllocationBenchmark.searchToLowerCase                               N/A   avgt    5       447,018 ±    19,876   us/op
+AllocationBenchmark.searchToLowerCase:gc.alloc.rate                 N/A   avgt    5      2385,068 ±   105,832  MB/sec
+AllocationBenchmark.searchToLowerCase:gc.alloc.rate.norm            N/A   avgt    5   1118003,115 ±     0,142    B/op
+AllocationBenchmark.searchToLowerCase:gc.count                      N/A   avgt    5        20,000              counts
+AllocationBenchmark.searchToLowerCase:gc.time                       N/A   avgt    5        17,000                  ms
+ParseStrategiesBenchmark.fixedPool6                                   0   avgt    5         2,585 ±     0,037   ms/op
+ParseStrategiesBenchmark.fixedPool6:gc.alloc.rate                     0   avgt    5     10718,200 ±   156,453  MB/sec
+ParseStrategiesBenchmark.fixedPool6:gc.alloc.rate.norm                0   avgt    5  29050487,988 ±   245,647    B/op
+ParseStrategiesBenchmark.fixedPool6:gc.count                          0   avgt    5       176,000              counts
+ParseStrategiesBenchmark.fixedPool6:gc.time                           0   avgt    5       110,000                  ms
+ParseStrategiesBenchmark.fixedPool6                                   5   avgt    5       128,854 ±     5,467   ms/op
+ParseStrategiesBenchmark.fixedPool6:gc.alloc.rate                     5   avgt    5       214,970 ±     9,118  MB/sec
+ParseStrategiesBenchmark.fixedPool6:gc.alloc.rate.norm                5   avgt    5  29051500,400 ±  7697,517    B/op
+ParseStrategiesBenchmark.fixedPool6:gc.count                          5   avgt    5         4,000              counts
+ParseStrategiesBenchmark.fixedPool6:gc.time                           5   avgt    5        41,000                  ms
+ParseStrategiesBenchmark.forLoop                                      0   avgt    5        14,117 ±     0,633   ms/op
+ParseStrategiesBenchmark.forLoop:gc.alloc.rate                        0   avgt    5      1960,329 ±    88,522  MB/sec
+ParseStrategiesBenchmark.forLoop:gc.alloc.rate.norm                   0   avgt    5  29019306,770 ±   791,073    B/op
+ParseStrategiesBenchmark.forLoop:gc.count                             0   avgt    5        32,000              counts
+ParseStrategiesBenchmark.forLoop:gc.time                              0   avgt    5        23,000                  ms
+ParseStrategiesBenchmark.forLoop                                      5   avgt    5       805,985 ±    55,277   ms/op
+ParseStrategiesBenchmark.forLoop:gc.alloc.rate                        5   avgt    5        34,448 ±     2,303  MB/sec
+ParseStrategiesBenchmark.forLoop:gc.alloc.rate.norm                   5   avgt    5  29115619,200 ± 58374,062    B/op
+ParseStrategiesBenchmark.forLoop:gc.count                             5   avgt    5         1,000              counts
+ParseStrategiesBenchmark.forLoop:gc.time                              5   avgt    5        14,000                  ms
+ParseStrategiesBenchmark.parallelStream                               0   avgt    5         2,126 ±     0,144   ms/op
+ParseStrategiesBenchmark.parallelStream:gc.alloc.rate                 0   avgt    5     13148,788 ±   897,257  MB/sec
+ParseStrategiesBenchmark.parallelStream:gc.alloc.rate.norm            0   avgt    5  29310477,672 ± 15268,023    B/op
+ParseStrategiesBenchmark.parallelStream:gc.count                      0   avgt    5       217,000              counts
+ParseStrategiesBenchmark.parallelStream:gc.time                       0   avgt    5       150,000                  ms
+ParseStrategiesBenchmark.parallelStream                               5   avgt    5        70,643 ±     6,448   ms/op
+ParseStrategiesBenchmark.parallelStream:gc.alloc.rate                 5   avgt    5       396,453 ±    35,827  MB/sec
+ParseStrategiesBenchmark.parallelStream:gc.alloc.rate.norm            5   avgt    5  29361977,844 ±  4316,097    B/op
+ParseStrategiesBenchmark.parallelStream:gc.count                      5   avgt    5         7,000              counts
+ParseStrategiesBenchmark.parallelStream:gc.time                       5   avgt    5        81,000                  ms
+ParseStrategiesBenchmark.stream                                       0   avgt    5        13,982 ±     0,484   ms/op
+ParseStrategiesBenchmark.stream:gc.alloc.rate                         0   avgt    5      1980,074 ±    69,192  MB/sec
+ParseStrategiesBenchmark.stream:gc.alloc.rate.norm                    0   avgt    5  29033907,490 ±   782,469    B/op
+ParseStrategiesBenchmark.stream:gc.count                              0   avgt    5        33,000              counts
+ParseStrategiesBenchmark.stream:gc.time                               0   avgt    5        22,000                  ms
+ParseStrategiesBenchmark.stream                                       5   avgt    5       795,820 ±    39,362   ms/op
+ParseStrategiesBenchmark.stream:gc.alloc.rate                         5   avgt    5        34,884 ±     1,742  MB/sec
+ParseStrategiesBenchmark.stream:gc.alloc.rate.norm                    5   avgt    5  29116845,867 ± 59368,916    B/op
+ParseStrategiesBenchmark.stream:gc.count                              5   avgt    5         1,000              counts
+ParseStrategiesBenchmark.stream:gc.time                               5   avgt    5         2,000                  ms
+ParseStrategiesBenchmark.virtualThreads                               0   avgt    5         2,182 ±     0,198   ms/op
+ParseStrategiesBenchmark.virtualThreads:gc.alloc.rate                 0   avgt    5     14008,078 ±  1284,721  MB/sec
+ParseStrategiesBenchmark.virtualThreads:gc.alloc.rate.norm            0   avgt    5  32048560,750 ±   161,928    B/op
+ParseStrategiesBenchmark.virtualThreads:gc.count                      0   avgt    5       231,000              counts
+ParseStrategiesBenchmark.virtualThreads:gc.time                       0   avgt    5       164,000                  ms
+ParseStrategiesBenchmark.virtualThreads                               5   avgt    5         9,039 ±     0,686   ms/op
+ParseStrategiesBenchmark.virtualThreads:gc.alloc.rate                 5   avgt    5      3386,879 ±   255,757  MB/sec
+ParseStrategiesBenchmark.virtualThreads:gc.alloc.rate.norm            5   avgt    5  32098502,117 ±   491,421    B/op
+ParseStrategiesBenchmark.virtualThreads:gc.count                      5   avgt    5        56,000              counts
+ParseStrategiesBenchmark.virtualThreads:gc.time                       5   avgt    5        48,000                  ms
+
+Benchmark result is saved to jmh/results/2026-12-18_00-04/jmh.json

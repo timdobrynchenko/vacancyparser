@@ -1,9 +1,17 @@
 package ru.netology.vacancyparser.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import ru.netology.vacancyparser.model.Vacancy;
 
-// Spring Data сам напишет реализацию: save, saveAll, findById, findAll, count и т. д.
-// <Vacancy, String> - что храним и какого типа у него id.
-public interface VacancyRepository extends JpaRepository<Vacancy, String> {
+import java.util.List;
+
+public interface VacancyRepository extends JpaRepository<Vacancy, String>, JpaSpecificationExecutor<Vacancy> {
+
+    List<Vacancy> findByCity(String city);
+
+    // вакансии сразу с навыками, одним запросом
+    @EntityGraph(attributePaths = "skillList")
+    List<Vacancy> findWithSkillsByCity(String city);
 }

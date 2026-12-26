@@ -1,19 +1,32 @@
 package ru.netology.vacancyparser.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import org.springframework.data.domain.Persistable;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-// Вакансия, как она хранится в базе H2.
-// @Entity - Hibernate сам создаст таблицу VACANCIES по полям этого класса.
+// Вакансия, как она хранится в базе
 @Entity
-@Table(name = "vacancies")
-public class Vacancy {
+@Table(name = "vacancies", indexes = {
+        @Index(name = "idx_vacancies_city_published", columnList = "city, publishedAt"),
+        @Index(name = "idx_vacancies_published", columnList = "publishedAt"),
+        @Index(name = "idx_vacancies_salary_to", columnList = "salaryTo")
+})
+public class Vacancy implements Persistable<String> {
 
-    // id вакансии на hh.ru, например 136231014. Повторная загрузка той же вакансии обновит строку, а не создаст дубль.
+    // id с hh.ru, например 136231014
     @Id
     private String id;
 
@@ -21,12 +34,12 @@ public class Vacancy {
     private String company;
     private String city;
 
-    // Зарплата от и до. Любая из границ может отсутствовать - тогда null.
+    // любой границы может не быть, тогда null
     private Integer salaryFrom;
     private Integer salaryTo;
     private String currency;
 
-    // Зарплата как ее показывает hh.ru: от 150 000 до 200 000 ₽ за месяц, на руки
+    // как написано на hh.ru: от 150 000 до 200 000 ₽ за месяц, на руки
     private String salaryText;
 
     @Column(length = 1000)
@@ -38,13 +51,22 @@ public class Vacancy {
     private LocalDateTime publishedAt;
     private String url;
 
-    // Откуда взяли: hh.ru или встроенный пример
+    // hh.ru или встроенный пример
     private String source;
 
     private LocalDateTime collectedAt;
 
-    // Имя потока пула, который загрузил вакансию, например vacancy-worker-3
+    // какой поток загрузил, например vacancy-worker-3
     private String collectedBy;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "vacancy", fetch = FetchType.LAZY)
+    private List<VacancySkill> skillList = new ArrayList<>();
+
+    // true - вакансии еще нет в базе
+    @Transient
+    @JsonIgnore
+    private boolean isNew;
 
     public Vacancy() {
     }
@@ -169,7 +191,27 @@ public class Vacancy {
         this.collectedBy = collectedBy;
     }
 
-    // Зарплата для сортировки: нижняя граница, а если ее нет - верхняя
+    public List<VacancySkill> getSkillList() {
+        return skillList;
+    }
+
+    @Override
+    @JsonIgnore
+    public boolean isNew() {
+        return isNew;
+    }
+
+    public void markNew() {
+        this.isNew = true;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+        this.isNew = false;
+    }
+
+    // для сортировки: нижняя граница, а если ее нет - верхняя
     public Integer salaryForSort() {
         if (salaryFrom != null) {
             return salaryFrom;

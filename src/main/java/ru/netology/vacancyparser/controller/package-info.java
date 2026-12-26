@@ -1,2 +1,2 @@
-/** REST-контроллеры: прием запросов на парсинг и выдача результатов через /answer */
+/** REST-контроллеры: IngestionController - сбор вакансий, CatalogController - поиск по собранным */
 package ru.netology.vacancyparser.controller;

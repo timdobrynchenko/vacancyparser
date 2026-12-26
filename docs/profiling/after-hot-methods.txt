@@ -1,0 +1,84 @@
+jfr view hot-methods (JFR, 70 секунд под нагрузкой JMeter, режим after)
+
+                                                              Java Methods that Executes the Most
+
+Method                                                                                                                                          Samples Percent
+----------------------------------------------------------------------------------------------------------------------------------------------- ------- -------
+org.h2.mvstore.type.LongDataType.binarySearch(long, Long[], int, int, int)                                                                          177   6.11%
+org.h2.mvstore.Page.binarySearch(Object)                                                                                                            126   4.35%
+org.h2.command.query.Select$LazyResultQueryFlat.fetchNextRow()                                                                                       86   2.97%
+org.h2.value.Value.compareToNotNullable(Value, Value, CastDataProvider, CompareMode)                                                                 72   2.49%
+org.h2.table.TableFilter.getValue(Column)                                                                                                            72   2.49%
+org.h2.value.ValueStringBase.compareTypeSafe(Value, CompareMode, CastDataProvider)                                                                   65   2.24%
+java.util.HashMap.getNode(Object)                                                                                                                    63   2.17%
+java.util.HashMap.resize()                                                                                                                           57   1.97%
+org.h2.expression.ExpressionColumn.getValue(SessionLocal)                                                                                            54   1.86%
+java.util.HashMap.putVal(int, Object, Object, boolean, boolean)                                                                                      53   1.83%
+java.util.Arrays.binarySearch0(Object[], int, int, Object)                                                                                           51   1.76%
+java.util.IdentityHashMap.hash(Object, int)                                                                                                          44   1.52%
+org.jsoup.parser.CharacterReader.rangeEquals(char[], int, int, String)                                                                               43   1.48%
+org.h2.mvstore.db.RowDataType.binarySearch(SearchRow, SearchRow[], int, int)                                                                         40   1.38%
+org.jsoup.parser.CharacterReader.bufferUp()                                                                                                          34   1.17%
+org.jsoup.parser.CharacterReader.cacheString(char[], String[], int, int)                                                                             34   1.17%
+org.jsoup.parser.CharacterReader.consumeMatching(CharacterReader$CharPredicate, int)                                                                 34   1.17%
+java.util.IdentityHashMap.resize(int)                                                                                                                30   1.04%
+org.h2.mvstore.CursorPos.traverseDown(Page, Object)                                                                                                  26   0.90%
+org.jsoup.nodes.NodeIterator.findNextNode()                                                                                                          25   0.86%
+java.lang.StringLatin1.toLowerCase(String, byte[], Locale)                                                                                           24   0.83%
+java.lang.String.hashCode()                                                                                                                          24   0.83%
+org.h2.result.LocalResult.cloneLobs(Value[])                                                                                                         23   0.79%
+ru.netology.vacancyparser.service.SkillStatsService.topSkills(String, int)                                                                           23   0.79%
+java.util.concurrent.ConcurrentHashMap.get(Object)                                                                                                   21   0.72%
+
+
+CPU Load Statistics
+-------------------
+
+JVM User (Minimum): 0.00%
+
+JVM User (Average): 54.68%
+
+JVM User (Maximum): 96.75%
+
+JVM System (Minimum): 0.00%
+
+JVM System (Average): 1.16%
+
+JVM System (Maximum): 2.23%
+
+Machine Total (Minimum): 0.00%
+
+Machine Total (Average): 58.25%
+
+Machine Total (Maximum): 98.50%
+
+
+                                                                      Allocation by Class
+
+Object Type                                                                                                                                 Allocation Pressure
+------------------------------------------------------------------------------------------------------------------------------------------- -------------------
+byte[]                                                                                                                                                   36.53%
+java.lang.Object[]                                                                                                                                        9.80%
+org.h2.value.Value[]                                                                                                                                      4.45%
+java.lang.Long                                                                                                                                            3.24%
+java.util.HashMap$Node                                                                                                                                    2.84%
+org.hibernate.stat.internal.StatisticsImpl$$Lambda.0x00007feb38d46ec8                                                                                     1.91%
+int[]                                                                                                                                                     1.84%
+java.lang.String                                                                                                                                          1.78%
+java.util.ArrayList$Itr                                                                                                                                   1.77%
+java.util.LinkedHashMap                                                                                                                                   1.74%
+org.h2.value.Value[][]                                                                                                                                    1.48%
+org.h2.mvstore.Page$PageReference[]                                                                                                                       1.20%
+org.hibernate.engine.internal.EntityEntryImpl                                                                                                             1.19%
+java.time.Instant                                                                                                                                         1.18%
+sun.util.calendar.Gregorian$Date                                                                                                                          1.15%
+org.hibernate.persister.entity.AbstractEntityPersister$$Lambda.0x00007feb38d96a28                                                                         1.10%
+org.jsoup.nodes.Element$NodeList                                                                                                                          1.03%
+org.hibernate.engine.internal.StatefulPersistenceContext$EntityHolderImpl                                                                                 0.95%
+java.util.HashMap$Node[]                                                                                                                                  0.95%
+org.jsoup.nodes.Element                                                                                                                                   0.88%
+org.jsoup.parser.CharacterReader$$Lambda.0x00007feb38d8b720                                                                                               0.87%
+org.h2.mvstore.CursorPos                                                                                                                                  0.79%
+org.jsoup.parser.CharacterReader$$Lambda.0x00007feb38d8b2d0                                                                                               0.74%
+org.h2.value.VersionedValue[]                                                                                                                             0.67%
+org.jsoup.nodes.TextNode                                                                                                                                  0.67%

@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
@@ -16,8 +17,10 @@ import java.time.LocalDateTime;
 @Table(name = "parse_tasks")
 public class ParseTask {
 
+    // с IDENTITY Hibernate не вставляет строки пачками
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "parse_tasks_seq")
+    @SequenceGenerator(name = "parse_tasks_seq", sequenceName = "parse_tasks_seq", allocationSize = 50)
     private Long id;
 
     private String vacancyId;

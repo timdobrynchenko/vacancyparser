@@ -1,0 +1,6 @@
+1. Поиск и сбор 10 вакансий (пул потоков, этапы load/parse/save) -> http://localhost:16686/trace/d64df9d74b130076c7e6de4cbf14b268
+2. Сбор по ссылкам, одна с ошибкой -> http://localhost:16686/trace/8d4b112881a76d20798884cc950362fe
+3. Навыки по городу (в режиме before - N+1) -> http://localhost:16686/trace/50f42290da79df0a0a28fbf93208dcc6
+4. /answer с фильтром -> http://localhost:16686/trace/31488fda95384cc51369a62e6ac86a2f
+
+Трейсы появляются в Jaeger через 2-5 секунд. Все трейсы: http://localhost:16686/search?service=vacancyparser

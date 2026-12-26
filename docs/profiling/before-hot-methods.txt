@@ -1,0 +1,84 @@
+jfr view hot-methods (JFR, 70 секунд под нагрузкой JMeter, режим before)
+
+                                                              Java Methods that Executes the Most
+
+Method                                                                                                                                          Samples Percent
+----------------------------------------------------------------------------------------------------------------------------------------------- ------- -------
+org.hibernate.engine.internal.StatefulPersistenceContext.postLoad(JdbcValuesSourceProcessingState, Consumer)                                        152   3.60%
+org.hibernate.engine.internal.EntityEntryContext.processEachManagedEntity(Consumer)                                                                 143   3.38%
+java.util.HashMap.resize()                                                                                                                          129   3.05%
+java.util.HashMap.putVal(int, Object, Object, boolean, boolean)                                                                                     125   2.96%
+java.util.HashMap.getNode(Object)                                                                                                                    87   2.06%
+java.util.Comparator.lambda$comparing$ea9a8b3a$1(Comparator, Function, Object, Object)                                                               86   2.04%
+org.hibernate.type.descriptor.jdbc.BasicExtractor.extract(ResultSet, int, WrapperOptions)                                                            80   1.89%
+java.util.IdentityHashMap.resize(int)                                                                                                                79   1.87%
+java.util.TimSort.mergeHi(int, int, int, int)                                                                                                        78   1.85%
+org.h2.table.TableFilter.getValue(Column)                                                                                                            71   1.68%
+jdk.internal.reflect.MethodHandleFieldAccessorImpl.ensureObj(Object)                                                                                 65   1.54%
+java.util.BitSet.expandTo(int)                                                                                                                       64   1.51%
+java.util.HashMap$HashIterator.nextNode()                                                                                                            63   1.49%
+org.hibernate.engine.internal.ManagedTypeHelper.asPersistentAttributeInterceptableOrNull(Object)                                                     58   1.37%
+java.util.TimSort.mergeLo(int, int, int, int)                                                                                                        55   1.30%
+org.hibernate.internal.util.collections.InstanceIdentityMap.forEach(BiConsumer)                                                                      54   1.28%
+org.hibernate.engine.internal.StatefulPersistenceContext.clear()                                                                                     52   1.23%
+ch.qos.logback.classic.Logger.isTraceEnabled(Marker)                                                                                                 51   1.21%
+java.lang.Character.toLowerCase(int)                                                                                                                 47   1.11%
+org.h2.mvstore.type.LongDataType.binarySearch(long, Long[], int, int, int)                                                                           44   1.04%
+java.util.IdentityHashMap.clear()                                                                                                                    44   1.04%
+org.h2.command.query.Select$LazyResultQueryFlat.fetchNextRow()                                                                                       43   1.02%
+java.lang.CharacterData00.getProperties(int)                                                                                                         41   0.97%
+java.util.IdentityHashMap.get(Object)                                                                                                                40   0.95%
+org.h2.result.LocalResult.cloneLobs(Value[])                                                                                                         38   0.90%
+
+
+CPU Load Statistics
+-------------------
+
+JVM User (Minimum): 0.00%
+
+JVM User (Average): 81.04%
+
+JVM User (Maximum): 99.01%
+
+JVM System (Minimum): 0.00%
+
+JVM System (Average): 1.34%
+
+JVM System (Maximum): 2.77%
+
+Machine Total (Minimum): 0.00%
+
+Machine Total (Average): 84.55%
+
+Machine Total (Maximum): 99.75%
+
+
+                                                                      Allocation by Class
+
+Object Type                                                                                                                                 Allocation Pressure
+------------------------------------------------------------------------------------------------------------------------------------------- -------------------
+byte[]                                                                                                                                                   14.16%
+java.lang.Object[]                                                                                                                                       10.68%
+java.time.LocalDate                                                                                                                                       9.94%
+sun.util.calendar.Gregorian$Date                                                                                                                          6.83%
+int[]                                                                                                                                                     5.59%
+org.h2.value.Value[]                                                                                                                                      3.65%
+org.hibernate.engine.spi.CollectionKey                                                                                                                    3.30%
+java.util.HashMap$Node                                                                                                                                    2.65%
+org.h2.mvstore.Page$PageReference[]                                                                                                                       2.58%
+org.hibernate.engine.internal.EntityEntryImpl                                                                                                             2.53%
+org.hibernate.sql.results.graph.collection.internal.AbstractImmediateCollectionInitializer$ImmediateCollectionInitializerData                             2.50%
+java.time.LocalTime                                                                                                                                       1.93%
+ru.netology.vacancyparser.model.Vacancy                                                                                                                   1.71%
+org.hibernate.collection.spi.PersistentBag                                                                                                                1.67%
+java.sql.Timestamp                                                                                                                                        1.65%
+org.hibernate.engine.internal.StatefulPersistenceContext$EntityHolderImpl                                                                                 1.61%
+java.util.HashMap$Node[]                                                                                                                                  1.57%
+java.time.Instant                                                                                                                                         1.43%
+java.util.AbstractMap$SimpleImmutableEntry                                                                                                                1.37%
+org.hibernate.engine.spi.CollectionEntry                                                                                                                  1.32%
+java.lang.String                                                                                                                                          1.20%
+java.time.LocalDateTime                                                                                                                                   1.18%
+org.hibernate.engine.internal.EntityEntryContext$ManagedEntityImpl                                                                                        1.07%
+org.jsoup.nodes.Attributes                                                                                                                                1.06%
+org.hibernate.engine.spi.EntityKey                                                                                                                        1.01%

@@ -45,12 +45,12 @@ public class SampleVacancies {
     }
 
     public List<String> searchIds(String text, int limit) {
-        String query = text.toLowerCase();
+        String query = text.trim();
         List<String> result = new ArrayList<>();
         for (String id : ids) {
             Vacancy vacancy = byId.get(id);
-            String haystack = (vacancy.getTitle() + " " + vacancy.getSkills()).toLowerCase();
-            if (haystack.contains(query)) {
+            if (TextMatch.containsIgnoreCase(vacancy.getTitle(), query)
+                    || TextMatch.containsIgnoreCase(vacancy.getSkills(), query)) {
                 result.add(id);
             }
             if (result.size() >= limit) {

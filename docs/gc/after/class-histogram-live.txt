@@ -1,0 +1,33 @@
+52486:
+ num     #instances         #bytes  class name (module)
+-------------------------------------------------------
+   1:        141322       10025344  [B (java.base@25)
+   2:        110139        5963752  [Lorg.h2.value.Value;
+   3:        136100        3266400  java.lang.String (java.base@25)
+   4:         99518        3184576  org.h2.result.DefaultRow
+   5:         23951        3013024  java.lang.Class (java.base@25)
+   6:         80313        2570016  java.util.concurrent.ConcurrentHashMap$Node (java.base@25)
+   7:        102611        2462664  org.h2.value.ValueVarchar
+   8:        100031        2400744  java.lang.Long (java.base@25)
+   9:         99838        2396112  org.h2.value.ValueBigint
+  10:         25135        2211880  java.lang.reflect.Method (java.base@25)
+  11:         32178        2157296  [Ljava.lang.Object; (java.base@25)
+  12:         63117        2019744  org.h2.value.ValueTimestamp
+  13:         80060        1921440  org.h2.value.ValueEnum
+  14:         43789        1401248  org.h2.result.SimpleRowValue
+  15:         12516        1242640  [I (java.base@25)
+  16:         30223         967136  java.util.HashMap$Node (java.base@25)
+  17:           741         855568  [Ljava.util.concurrent.ConcurrentHashMap$Node; (java.base@25)
+  18:          8965         828840  [Ljava.util.HashMap$Node; (java.base@25)
+  19:         50456         807296  java.lang.Object (java.base@25)
+  20:         19941         797640  java.util.LinkedHashMap$Entry (java.base@25)
+  21:          6031         690088  [Lorg.h2.value.VersionedValue;
+  22:           421         633008  [C (java.base@25)
+  23:          9443         604352  java.util.LinkedHashMap (java.base@25)
+  24:         22265         580504  [Ljava.lang.Class; (java.base@25)
+  25:         10930         524640  java.lang.invoke.MemberName (java.base@25)
+  26:          4329         486560  [Ljava.lang.Long; (java.base@25)
+  27:         18692         448608  java.util.ArrayList (java.base@25)
+  28:         13372         427904  org.antlr.v4.runtime.atn.ATNConfig
+  29:          7406         296240  java.lang.invoke.MethodType (java.base@25)
+  30:          6057         290736  org.h2.mvstore.Page$Leaf

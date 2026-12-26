@@ -97,7 +97,7 @@ public class HhPageParser {
         return null;
     }
 
-    // до 180 000 ₽ за месяц на руки: числа после от и до и валюта
+    // например: от 150 000 до 180 000 ₽ за месяц на руки
     private void fillSalary(Vacancy vacancy, Document page) {
         Element salary = page.selectFirst("[data-qa=vacancy-salary]");
         if (salary == null) {
@@ -121,11 +121,19 @@ public class HhPageParser {
         if (!matcher.find()) {
             return null;
         }
-        String digits = matcher.group(1).replace(" ", "");
-        if (digits.isEmpty()) {
+        int value = 0;
+        boolean hasDigits = false;
+        for (int i = matcher.start(1); i < matcher.end(1); i++) {
+            char c = text.charAt(i);
+            if (c >= '0' && c <= '9') {
+                value = value * 10 + (c - '0');
+                hasDigits = true;
+            }
+        }
+        if (!hasDigits) {
             return null;
         }
-        return Integer.parseInt(digits);
+        return value;
     }
 
     private String extractSkills(Document page) {
@@ -139,7 +147,7 @@ public class HhPageParser {
         return String.join(", ", skills);
     }
 
-    // Текст с места, где начинается Требования, не длиннее 1000 символов
+    // текст начиная со слова "Требования", не длиннее 1000 символов
     private String extractRequirements(String description) {
         String text = description;
         int start = text.indexOf("Требования");
@@ -164,11 +172,33 @@ public class HhPageParser {
     }
 
     private String plainText(String html) {
-        return normalizeSpaces(Jsoup.parse(html).text());
+        if (html.indexOf('<') < 0 && html.indexOf('&') < 0) {
+            return normalizeSpaces(html);
+        }
+        return normalizeSpaces(Jsoup.parseBodyFragment(html).text());
     }
 
-    // hh.ru пишет 180 000 с неразрывным пробелом
-    private String normalizeSpaces(String text) {
-        return text.replace(' ', ' ').replace(' ', ' ').replace(' ', ' ').trim();
+    // меняет неразрывные пробелы на обычные
+    static String normalizeSpaces(String text) {
+        int length = text.length();
+        int first = 0;
+        while (first < length && !isSpecialSpace(text.charAt(first))) {
+            first++;
+        }
+        if (first == length) {
+            return text.trim();
+        }
+        StringBuilder result = new StringBuilder(length);
+        result.append(text, 0, first);
+        for (int i = first; i < length; i++) {
+            char c = text.charAt(i);
+            result.append(isSpecialSpace(c) ? ' ' : c);
+        }
+        return result.toString().trim();
+    }
+
+    // неразрывный, узкий неразрывный и тонкий пробелы
+    private static boolean isSpecialSpace(char c) {
+        return c == '\u00A0' || c == '\u202F' || c == '\u2009';
     }
 }

@@ -10,15 +10,18 @@ import org.springframework.stereotype.Component;
 import ru.netology.vacancyparser.repository.VacancyRepository;
 
 import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
 
-// Свои метрики парсера (шаг 1 итогового по производительности).
-// В Prometheus они видны как vacancy_parse_duration_seconds, vacancy_parse_result_total,
-// vacancy_collect_duration_seconds, vacancy_db_saved_total, vacancy_db_rows и executor_* для пула.
+// Свои метрики парсера для Prometheus и Grafana
 @Component
 public class ParserMetrics {
 
     private final MeterRegistry registry;
+    private final Map<String, Timer> parseTimers = new ConcurrentHashMap<>();
+    private final Map<String, Timer> collectTimers = new ConcurrentHashMap<>();
+    private final Map<String, Timer> stageTimers = new ConcurrentHashMap<>();
     private final Counter parseSuccess;
     private final Counter parseError;
     private final Counter parseCancelled;
@@ -27,7 +30,6 @@ public class ParserMetrics {
     public ParserMetrics(MeterRegistry registry, VacancyRepository repository, ThreadPoolExecutor vacancyExecutor) {
         this.registry = registry;
 
-        // успешные и ошибочные парсинги - один счетчик с тегом result, так их удобно сравнивать на одном графике
         this.parseSuccess = Counter.builder("vacancy.parse.result")
                 .description("Сколько вакансий разобрано, по результату")
                 .tag("result", "success")
@@ -41,40 +43,48 @@ public class ParserMetrics {
                 .tag("result", "cancelled")
                 .register(registry);
 
-        // сколько записей сохранили в базу за все время
         this.savedToDb = Counter.builder("vacancy.db.saved")
                 .description("Сколько вакансий сохранено в базу")
                 .register(registry);
 
-        // сколько строк в таблице vacancies прямо сейчас (Prometheus спрашивает раз в 5 секунд)
         Gauge.builder("vacancy.db.rows", repository, VacancyRepository::count)
                 .description("Строк в таблице vacancies")
                 .register(registry);
 
-        // размер пула, активные потоки, очередь, выполненные задачи
         new ExecutorServiceMetrics(vacancyExecutor, "vacancyPool", Tags.empty()).bindTo(registry);
     }
 
-    // время разбора одной вакансии в потоке пула; source - hh.ru или пример
+    // source - hh.ru или sample (пример)
     public Timer parseTimer(String source) {
-        return Timer.builder("vacancy.parse.duration")
+        return parseTimers.computeIfAbsent(source, key -> Timer.builder("vacancy.parse.duration")
                 .description("Время загрузки и разбора одной вакансии")
-                .tag("source", source)
+                .tag("source", key)
                 .publishPercentileHistogram()
                 .minimumExpectedValue(Duration.ofMillis(1))
                 .maximumExpectedValue(Duration.ofSeconds(30))
-                .register(registry);
+                .register(registry));
     }
 
-    // время всего запуска сбора: от раздачи задач пулу до сохранения в базу
+    // stage: load - загрузка страницы, parse - разбор HTML, save - запись в базу
+    public Timer stageTimer(String stage) {
+        return stageTimers.computeIfAbsent(stage, key -> Timer.builder("vacancy.stage.duration")
+                .description("Время этапа парсинга: load, parse, save")
+                .tag("stage", key)
+                .publishPercentileHistogram()
+                .minimumExpectedValue(Duration.ofNanos(100_000))
+                .maximumExpectedValue(Duration.ofSeconds(30))
+                .register(registry));
+    }
+
+    // от раздачи задач пулу до сохранения в базу
     public Timer collectTimer(String trigger) {
-        return Timer.builder("vacancy.collect.duration")
+        return collectTimers.computeIfAbsent(trigger, key -> Timer.builder("vacancy.collect.duration")
                 .description("Время одного запуска сбора целиком")
-                .tag("trigger", trigger)
+                .tag("trigger", key)
                 .publishPercentileHistogram()
                 .minimumExpectedValue(Duration.ofMillis(1))
                 .maximumExpectedValue(Duration.ofSeconds(60))
-                .register(registry);
+                .register(registry));
     }
 
     public void parseSuccess() {

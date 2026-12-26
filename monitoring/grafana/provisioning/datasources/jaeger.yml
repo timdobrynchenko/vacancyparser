@@ -1,0 +1,8 @@
+# Трейсы в Grafana: Explore -> Jaeger
+apiVersion: 1
+datasources:
+  - name: Jaeger
+    uid: jaeger
+    type: jaeger
+    access: proxy
+    url: http://jaeger:16686
